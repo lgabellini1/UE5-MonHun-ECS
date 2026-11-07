@@ -1,0 +1,14 @@
+﻿# Visual Studio files
+.idea
+.vs
+*.sln
+
+# Jetbrains
+*.DotSettings.user
+
+# Unreal Engine
+Binaries
+Content
+DerivedDataCache
+Intermediate
+Saved

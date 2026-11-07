@@ -1,0 +1,3 @@
+[submodule "Plugins/ECS"]
+	path = Plugins/ECS
+	url = https://github.com/lgabellini1/ECS.git
