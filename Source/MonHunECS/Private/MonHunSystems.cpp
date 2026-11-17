@@ -6,7 +6,7 @@
 void FFocusSystem::Update(ECS::FRegistry& Registry, float DeltaTime)
 {
 	ECS::ForEach<FInteractionFocus, FTransform3D>(Registry,
-		[&](ECS::FEntity Player, FInteractionFocus& Focus, FTransform3D& PlayerTransform)
+		[&](ECS::FEntity Hunter, FInteractionFocus& Focus, FTransform3D& PlayerTransform)
 		{
 			ECS::FEntity Closer;
 			float CloserDistSq = FMath::Square(InteractionRadius);
