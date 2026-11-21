@@ -12,9 +12,11 @@ void FFocusSystem::Update(ECS::FRegistry& Registry, float DeltaTime)
 			float CloserDistSq = FMath::Square(InteractionRadius);
 
 			ECS::ForEach<FInteractable, FTransform3D>(Registry,
-				ECS::TExcludeSet<FDepletedGatheringSpot>(),
+				ECS::TExcludeSet<FDepleted>(),
 				[&](ECS::FEntity Entity, FInteractable&, FTransform3D& Transform)
 			{
+				if (Entity == Hunter) return;
+				
 				if (const float DistSq = FVector::DistSquared(PlayerTransform.Location, Transform.Location);
 					DistSq < CloserDistSq)
 				{
@@ -25,4 +27,10 @@ void FFocusSystem::Update(ECS::FRegistry& Registry, float DeltaTime)
 
 			Focus.Target = Closer;
 		});
+}
+
+ECS::FEntity FFocusSystem::TargetOf(ECS::FRegistry& Registry, ECS::FEntity Entity)
+{
+	const auto* Focus = Registry.Get<FInteractionFocus>(Entity);
+	return Focus ? Focus->Target : ECS::FEntity::Null;
 }
