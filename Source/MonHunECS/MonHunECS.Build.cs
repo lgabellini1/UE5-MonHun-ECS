@@ -19,7 +19,12 @@ public class MonHunECS : ModuleRules
 		PrivateDependencyModuleNames.AddRange(
 			new string[]
 			{
-				"ECS"
+				"ECS",
+				"EnhancedInput",
+				"DeveloperSettings",
+				"UMG",
+				"Slate",
+				"SlateCore"
 			}
 		);
 	}

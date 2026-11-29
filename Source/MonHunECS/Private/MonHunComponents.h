@@ -1,13 +1,23 @@
 ﻿#pragma once
+#include "ECSTypes.h"
+#include "MonHunTypes.h"
+#include "MonHunComponents.generated.h"
 
-struct FTransform3D
+USTRUCT(BlueprintType)
+struct FECSInteractionFocus
 {
-	FVector Location;
-};
-
-struct FInteractionFocus
-{
+	GENERATED_BODY()
 	ECS::FEntity Target;
 };
 
-struct FInteractable {};
+USTRUCT(BlueprintType)
+struct FECSInteractable
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	EInteractableType Type;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FVector PromptLocationOffset;
+};

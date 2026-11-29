@@ -4,6 +4,7 @@
 #include "Registry/ECSRegistry.h"
 #include "System/ECSScheduler.h"
 #include "System/ECSSystemRegistration.h"
+#include "Systems/MonHunFocusSystem.h"
 
 namespace ECS { class FSystemRegistrar; }
 
@@ -21,9 +22,10 @@ void Tick(ECS::FRegistry&, ECS::FScheduler&, float DeltaTime = DefaultDeltaTime)
 /** Provides the necessary scaffolding for systems to run without a ECSSubsystem. */
 class FTestContext
 {
-	using FSystemRegistrationFunc = void (*)(ECS::FSystemRegistrar&);
+	using FSystemRegistrationFunc = TFunction<void(ECS::FSystemRegistrar&)>;
 public:
-	explicit FTestContext(FSystemRegistrationFunc);
+	explicit FTestContext(FSystemRegistrationFunc,
+		UWorld* InWorld = nullptr);
 	~FTestContext();
 
 	ECS::FRegistry  Registry;
@@ -31,3 +33,11 @@ public:
 private:
 	FDelegateHandle ProviderHandle;
 };
+
+// Systems
+
+constexpr float TestInteractionRadius = 100.f;
+static void RegisterFocusSystem(ECS::FSystemRegistrar& Registrar)
+{
+	Registrar.Add<FFocusSystem>(TestInteractionRadius);
+}

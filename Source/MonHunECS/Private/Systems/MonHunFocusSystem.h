@@ -4,10 +4,8 @@
 class FFocusSystem final : public ECS::ISystem
 {
 public:
-	FFocusSystem() = default;
-	explicit FFocusSystem(float InInteractionRadius)
-		: InteractionRadius(InInteractionRadius)
-	{}
+	FFocusSystem();
+	explicit FFocusSystem(float InInteractionRadius);
 	
 	virtual void Update(ECS::FRegistry&, float DeltaTime) override;
 	

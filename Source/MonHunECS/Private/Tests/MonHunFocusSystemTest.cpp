@@ -1,15 +1,8 @@
 ﻿#include "MonHunTestCommons.h"
 #include "MonHunComponents.h"
-#include "Systems/MonHunSystems.h"
+#include "Systems/MonHunFocusSystem.h"
 #include "Registry/ECSRegistry.h"
-#include "System/ECSSystemRegistration.h"
-
-constexpr float TestInteractionRadius = 100.f;
-
-static void RegisterFocusSystem(ECS::FSystemRegistrar& Registrar)
-{
-	Registrar.Add<FFocusSystem>(TestInteractionRadius);
-}
+#include "UObjects/ECSNativeComponents.h"
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFocusTest_NoTarget,
 	"MonHun::Focus::NoTarget", TestFlags);
@@ -20,7 +13,7 @@ bool FFocusTest_NoTarget::RunTest(const FString& Parameters)
 	const ECS::FEntity Hunter = SpawnHunter(Test.Registry, FVector::ZeroVector);
 	
 	const ECS::FEntity GenericEntity = Test.Registry.Create();
-	Test.Registry.Add<FTransform3D>(GenericEntity, FTransform3D({ 10.f, 10.f, 0.f }));
+	Test.Registry.Add<FECSTransform3D>(GenericEntity, FECSTransform3D({ 10.f, 10.f, 0.f }));
 
 	Tick(Test.Registry, Test.Scheduler);
 	TestEqual(TEXT("No target with no interactables"),
@@ -134,8 +127,8 @@ bool FFocusTest_MultipleTargetsNearest::RunTest(const FString& Parameters)
 		Tick(Test.Registry, Test.Scheduler);
 		const ECS::FEntity Target = FFocusSystem::TargetOf(Test.Registry, Hunter);
 		check(!Target.IsNull());
-		check(Test.Registry.Get<FTransform3D>(Target));
-		const FVector& Nearest = Test.Registry.Get<FTransform3D>(Target)->Location;
+		check(Test.Registry.Get<FECSTransform3D>(Target));
+		const FVector& Nearest = Test.Registry.Get<FECSTransform3D>(Target)->Location;
 		
 		TestEqual(TEXT("Multiple: nearest is targeted regardless of creation order"),
 			Nearest, Locations[0]);
@@ -175,6 +168,27 @@ bool FFocusTest_MultipleTargetsTiesAreDeterministic::RunTest(const FString& Para
 	}
 
 	TestTrue(TEXT("Multiple targets ties are resolved deterministically"), bAlwaysSame);
+
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FFocusTest_EntityNeverAutoTargets,
+	"MonHun::Focus::EntityNeverAutoTargets", TestFlags);
+
+bool FFocusTest_EntityNeverAutoTargets::RunTest(const FString& Parameters)
+{
+	FTestContext Test(RegisterFocusSystem);
+	
+	const ECS::FEntity Hunter = SpawnHunter(Test.Registry, FVector::ZeroVector);
+	const ECS::FEntity GatheringSpot = SpawnGatheringSpot(Test.Registry, { 500.f, 500.f, 0.f });
+	
+	Tick(Test.Registry, Test.Scheduler);
+
+	checkf(FFocusSystem::TargetOf(Test.Registry, Hunter) != GatheringSpot,
+		TEXT("GatheringSpot should be out-of-range for the test to work."));
+	
+	TestNotEqual(TEXT("Focus never auto-targets"),
+		FFocusSystem::TargetOf(Test.Registry, Hunter), Hunter);
 
 	return true;
 }

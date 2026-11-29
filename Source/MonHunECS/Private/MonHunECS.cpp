@@ -1,7 +1,7 @@
 ﻿#include "MonHunECS.h"
-#include "Systems/MonHunSystems.h"
 #include "Modules/ModuleManager.h"
 #include "System/ECSSystemRegistration.h"
+#include "Systems/MonHunSystemRegistration.h"
 
 IMPLEMENT_PRIMARY_GAME_MODULE(FMonHunECSModule, MonHunECS, "MonHunECS");
 
@@ -17,9 +17,4 @@ void FMonHunECSModule::StartupModule()
 void FMonHunECSModule::ShutdownModule()
 {
 	ECS::UnregisterSystemsProvider(ProviderHandle);
-}
-
-void FMonHunECSModule::RegisterSystems(ECS::FSystemRegistrar& Registrar)
-{
-	Registrar.Add<FFocusSystem>();
 }
